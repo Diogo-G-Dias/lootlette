@@ -94,6 +94,19 @@ public class LoulettePlugin extends Plugin
 		"doom of mokhaiotl"
 	));
 
+	// Bosses looted from their corpse after death (an "Open-stomach"/"Take-eggs" style harvest) rather than on the
+	// kill. The death pre-spin would land on "Nothing" when the boss despawns and the harvest would then roll a
+	// second reel, so these skip the death pre-spin and roll once, on the harvest loot.
+	private static final Set<String> CORPSE_LOOT_BOSSES = new HashSet<>(Arrays.asList(
+		"maggot king"
+	));
+
+	// Boss reward chests whose loot event name is also the chest's wiki drop-table page. The loot lands in a
+	// reward interface (LootReceived EVENT), not off a dying NPC, so roll it as a chest reel over the player.
+	private static final Set<String> LOOT_CHESTS = new HashSet<>(Arrays.asList(
+		"Lunar Chest"
+	));
+
 	/**
 	 * A raids reward chest: the reward-room chest object ids (to start the anticipation reel on entry and
 	 * anchor it), the loot-event name prefix, the wiki drop-table page, and the unique ("purple") item set.
@@ -341,7 +354,8 @@ public class LoulettePlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick tick)
 	{
-		if (client.getGameState() == GameState.LOGGED_IN) collectionLogCatalog.load();
+		// Only the bosses-and-uniques filter reads the collection-log definitions.
+		if (client.getGameState() == GameState.LOGGED_IN && config.spinSources() == SpinSources.MEANINGFUL_UNIQUES) collectionLogCatalog.load();
 		final long now = System.currentTimeMillis();
 
 		// Track who we're fighting so we only roll for our own kills.
@@ -504,6 +518,11 @@ public class LoulettePlugin extends Plugin
 		if (isIgnored(monster))
 		{
 			log.debug("skip spin '{}' (ignored)", monster);
+			return;
+		}
+		if (CORPSE_LOOT_BOSSES.contains(monster.toLowerCase()))
+		{
+			log.debug("skip spin '{}' (looted from its corpse; rolls on the harvest)", monster);
 			return;
 		}
 		// Chambers of Xeric: the Great Olm head dying is the kill. Start a persistent full-table reel here that
@@ -942,6 +961,11 @@ public class LoulettePlugin extends Plugin
 		{
 			return;
 		}
+		if (LOOT_CHESTS.contains(event.getName()))
+		{
+			rollLootChest(event.getName(), event.getItems());
+			return;
+		}
 		final RaidChest raid = raidByEventName(event.getName());
 		if (raid == null || !shouldSpinChest(raid))
 		{
@@ -996,6 +1020,23 @@ public class LoulettePlugin extends Plugin
 			roll.setLocation(mine);
 		}
 		finaliseChestRoll(raid, roll, loot, purple);
+	}
+
+	/**
+	 * A boss reward chest (Moons of Peril's Lunar Chest): roll its wiki table as a chest reel pinned vertical over
+	 * the player, drawn above widgets so it sits over the reward interface rather than behind it.
+	 */
+	private void rollLootChest(String page, Collection<ItemStack> items)
+	{
+		final Player me = client.getLocalPlayer();
+		if (items == null || items.isEmpty() || me == null || !allowedSource(page))
+		{
+			return;
+		}
+		final ActiveRoll roll = new ActiveRoll(-1, me.getWorldLocation(), System.currentTimeMillis(), page);
+		roll.setForceVertical(true);
+		activeRolls.add(roll);
+		finaliseRoll(roll, new ArrayList<>(items), dropTableService.table(page).getNow(Collections.emptyList()));
 	}
 
 	/**
@@ -1369,7 +1410,13 @@ public class LoulettePlugin extends Plugin
 
 	private void finaliseRoll(ActiveRoll roll, List<ItemStack> items, List<DropEntry> entries)
 	{
-		if (isIgnored(roll.getMonster()) || !npcSpinFilter.allows(roll.getMonster())) return;
+		// Filtered out (ignored, or the filter changed while the loot was in flight): drop the spinning reel too,
+		// or it would free-spin until the timeout.
+		if (isIgnored(roll.getMonster()) || !npcSpinFilter.allows(roll.getMonster()))
+		{
+			activeRolls.remove(roll);
+			return;
+		}
 		final ResolvedTable table = !entries.isEmpty()
 			? resolveTable(roll.getMonster(), entries)
 			: tableCache.get(roll.getMonster().toLowerCase());

@@ -100,6 +100,39 @@ public class LootSourceFilterIntegrationTest
 	}
 
 	@Test
+	public void ignoreWinsOnBothLootEventsWhenEverySourceIsAllowed() throws Exception
+	{
+		when(config.ignoredNpcs()).thenReturn("Monkey");
+		when(filter.allows(anyString())).thenReturn(true);
+		Method load = LoulettePlugin.class.getDeclaredMethod("loadIgnoredNpcs");
+		load.setAccessible(true);
+		load.invoke(plugin);
+
+		NpcLootReceived ground = mock(NpcLootReceived.class);
+		when(ground.getNpc()).thenReturn(monkey);
+		when(ground.getItems()).thenReturn(Arrays.asList(new ItemStack(526, 1)));
+		plugin.onNpcLootReceived(ground);
+
+		ServerNpcLoot server = mock(ServerNpcLoot.class);
+		NPCComposition comp = mock(NPCComposition.class);
+		when(comp.getName()).thenReturn("Monkey");
+		when(server.getComposition()).thenReturn(comp);
+		when(server.getItems()).thenReturn(Arrays.asList(new ItemStack(526, 1)));
+		plugin.onServerNpcLoot(server);
+
+		assertTrue(plugin.getActiveRolls().isEmpty());
+	}
+
+	@Test
+	public void maggotKingDoesNotSpinOnDeath() throws Exception
+	{
+		when(monkey.getName()).thenReturn("Maggot King");
+		when(filter.allows(anyString())).thenReturn(true);
+		death(monkey);
+		assertTrue(plugin.getActiveRolls().isEmpty());
+	}
+
+	@Test
 	public void disabledRaidRewardsCannotSpinFromLootEvent()
 	{
 		when(config.raidRewardSpins()).thenReturn(false);

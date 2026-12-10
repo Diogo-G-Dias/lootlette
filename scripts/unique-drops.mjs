@@ -29,9 +29,13 @@ const MANUAL = {
   // which has no ===Uniques=== section of its own.
   "crystalline hunllef": ["Crystal weapon seed", "Crystal armour seed", "Enhanced crystal weapon seed", "Youngllef"],
   "corrupted hunllef": ["Crystal weapon seed", "Crystal armour seed", "Enhanced crystal weapon seed", "Youngllef"],
+  "maggot king": ["Elder venator fang", "Crimson kisten", "Maggot marquess"],
+  "lunar chest": ["Eclipse atlatl", "Eclipse moon helm", "Eclipse moon chestplate", "Eclipse moon tassets",
+    "Dual macuahuitl", "Blood moon helm", "Blood moon chestplate", "Blood moon tassets",
+    "Blue moon spear", "Blue moon helm", "Blue moon chestplate", "Blue moon tassets"],
 };
 
-const HEADER = /^\s*===+\s*(.*?)\s*===+\s*$/;
+const HEADER = /^\s*(==+)\s*(.*?)\s*==+\s*$/;
 const DROPLINE = /\{\{DropsLine\s*\|(.*)$/i;
 const isUniqueHeader = (h) => /unique/i.test(h);
 const nameOf = (params) => {
@@ -53,14 +57,22 @@ async function wikitextBatch(titles) {
   return out;
 }
 
-/** Collects item names under any ===Uniques=== (or "Unique …") drop-table section in one page's wikitext. */
+/**
+ * Collects item names under any ===Uniques=== (or "Unique …") drop-table section in one page's wikitext,
+ * including its deeper sub-sections (The Nightmare splits its uniques into ====…table==== sub-headers).
+ */
 function extractUniques(wikitext) {
-  let section = null;
+  const stack = []; // open headers, outermost first: { level, title }
   const names = [];
   for (const line of wikitext.split("\n")) {
     const h = line.match(HEADER);
-    if (h) { section = h[1]; continue; }
-    if (section && isUniqueHeader(section)) {
+    if (h) {
+      const level = h[1].length;
+      while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+      stack.push({ level, title: h[2] });
+      continue;
+    }
+    if (stack.some((s) => s.level >= 3 && isUniqueHeader(s.title))) {
       const d = line.match(DROPLINE);
       if (d) { const n = nameOf(d[1]); if (n) names.push(n); }
     }

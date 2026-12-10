@@ -20,6 +20,8 @@ public class NpcSpinFilterTest
 	public void setup()
 	{
 		config = mock(LouletteConfig.class, CALLS_REAL_METHODS);
+		// These tests cover the filtering mode; the shipped default (All monsters) is checked separately.
+		when(config.spinSources()).thenReturn(SpinSources.MEANINGFUL_UNIQUES);
 		tables = new DropTableService(null, new Gson(), config);
 		catalog = mock(CollectionLogCatalog.class);
 		when(catalog.isLoaded()).thenReturn(true);
@@ -27,9 +29,16 @@ public class NpcSpinFilterTest
 	}
 
 	@Test
-	public void meaningfulModeIsTheDefaultAndKaramjaMonkeysDoNotQualify()
+	public void allMonstersIsTheDefault()
 	{
-		assertEquals(SpinSources.MEANINGFUL_UNIQUES, config.spinSources());
+		LouletteConfig defaults = mock(LouletteConfig.class, CALLS_REAL_METHODS);
+		assertEquals(SpinSources.ALL_MONSTERS, defaults.spinSources());
+		assertTrue(new NpcSpinFilter(defaults, tables, catalog).allows("Monkey"));
+	}
+
+	@Test
+	public void meaningfulModeKeepsKaramjaMonkeysOut()
+	{
 		assertFalse(config.includeSharedDrops());
 		assertTrue(config.raidRewardSpins());
 		assertFalse(filter.allows("Monkey"));

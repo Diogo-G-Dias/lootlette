@@ -35,10 +35,10 @@ public interface LouletteConfig extends Config
 
 	@ConfigItem(
 		keyName = "spinSources", name = "Spin for",
-		description = "Bosses and unique-dropping monsters checks potential collection-log drops and tagged uniques. Ordinary loot can still land on eligible kills.",
+		description = "Which kills roll a reel. 'Bosses and unique-dropping monsters' checks potential collection-log drops and tagged uniques; ordinary loot can still land on eligible kills. NPCs on your Lootlette-ignore list never spin, whatever this is set to.",
 		section = sources, position = 0
 	)
-	default SpinSources spinSources() { return SpinSources.MEANINGFUL_UNIQUES; }
+	default SpinSources spinSources() { return SpinSources.ALL_MONSTERS; }
 
 	@ConfigItem(
 		keyName = "includeSharedDrops", name = "Include shared drops",

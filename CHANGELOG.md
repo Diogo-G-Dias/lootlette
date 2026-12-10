@@ -2,6 +2,26 @@
 
 All notable changes to Lootlette are documented here.
 
+## [1.0.14] - 2026-12-09
+
+### Added
+- **Spin for** setting under "Which monsters spin": All monsters (default, unchanged behaviour), Bosses and
+  unique-dropping monsters (read from the game's collection-log definitions plus the bundled unique/pet tags),
+  or Only my include list. Also adds an "Always include NPCs" list (`*` wildcards), an "Include shared drops"
+  toggle and a "Raid reward spins" toggle. The Lootlette-ignore list always wins, in every mode. Contributed by
+  Jalawoud in #9. (#8)
+- **Moons of Peril:** opening the Lunar Chest now rolls a reel over your tile that lands on the chest loot,
+  with the Moon armour and weapons tagged as uniques. (#10)
+
+### Fixed
+- The **Maggot King** no longer spins twice per kill. Its loot comes from harvesting the corpse
+  ("Open-stomach" / "Take-eggs"), so the death reel landed on "Nothing" and the harvest rolled a second one; it
+  now rolls once, on the harvest. Its rarest drops (Elder venator fang, Crimson kisten, Maggot marquess) are
+  tagged as uniques. (#7)
+
+### Data
+- Refreshed the bundled drop snapshot: 2,130 -> 2,326 sources, 3,513 -> 3,716 item ids.
+
 ## [1.0.13] - 2026-09-29
 
 ### Fixed

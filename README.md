@@ -14,6 +14,7 @@ nothing notable dropped, each cell tinted by the item's drop rarity.
   reel spins while you harvest (even at a distance) and lands on the yield.
 - **Raids reward chests:** Chambers of Xeric, Theatre of Blood and Tombs of Amascut roll off the chest
   loot (shown on the horizontal reel, since there's no tile to anchor to).
+- **Moons of Peril:** opening the Lunar Chest rolls its reward table over your tile.
 - **One slot per kill.** Each NPC kill shows a single reel that lands on the rarest item you received — a
   unique always wins the slot over a normal drop. If nothing notable dropped, it lands on a grey
   **Nothing** symbol. (Raids reward chests are the exception: a purple chest can show several reels, one
@@ -27,9 +28,10 @@ nothing notable dropped, each cell tinted by the item's drop rarity.
 
 ## Which monsters spin
 
-The default **Spin for** setting is **Bosses and unique-dropping monsters**. This filters the source,
-not the item you received: an eligible boss still spins on an ordinary drop or a miss. Ordinary Karamja
-monkeys, chickens and cows do not qualify just because they have a drop table.
+The default **Spin for** setting is **All monsters**: every kill with a drop table spins. Switch it to
+**Bosses and unique-dropping monsters** to filter by source instead. That filters the source, not the item
+you received: an eligible boss still spins on an ordinary drop or a miss, while ordinary Karamja monkeys,
+chickens and cows do not qualify just because they have a drop table.
 
 Eligibility combines the game's collection-log item definitions with the bundled wiki unique/pet tags.
 The definitions are read from the game cache; you do not need to open or sync your collection log,
@@ -37,9 +39,8 @@ and this does not depend on which items you personally have obtained. The log su
 which are matched against each monster's own drop table. Bulk tracked resources, shared rare-drop-table
 rows and clue-scroll access do not qualify an ordinary source by default.
 
-- **All monsters** restores the broad source behavior.
 - **Only my include list** spins only for the comma-separated names in **Always include NPCs**.
-- **Always include NPCs** also adds exceptions to the default mode. Names ignore case; `*` is a wildcard
+- **Always include NPCs** also adds exceptions to the bosses-and-uniques mode. Names ignore case; `*` is a wildcard
   (for example, `Revenant*`).
 - **Include shared drops** lets clues and shared rare-drop-table items qualify ordinary monsters.
 - **Right-click ignore** continues to exclude NPCs in every mode, even when explicitly included.
@@ -81,7 +82,7 @@ counts, always-drop filtering, rarity colours or Nothing results).
 
 | Setting | Default | Notes |
 |---|---|---|
-| Spin for | Bosses and unique-dropping monsters | Filter sources by potential meaningful uniques; does not require a unique on the current kill. |
+| Spin for | All monsters | Or filter to bosses and unique-dropping monsters (by potential uniques; does not require a unique on the current kill), or only your include list. |
 | Include shared drops | off | Let clues and shared rare-drop-table items qualify ordinary sources. |
 | Always include NPCs | empty | Comma-separated names; `*` wildcard. Ignore takes precedence. |
 | Raid reward spins | on | Independently control supported CoX, ToB and ToA chest rewards. |
